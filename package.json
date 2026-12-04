@@ -22,7 +22,7 @@
     "dev:erp": "set -a; . erp/.env.local; set +a; nuxt dev"
   },
   "dependencies": {
-    "nuxt": "^4.6.4",
+    "nuxt": "^4.7.0",
     "vue": "latest",
     "vue-router": "latest"
   },
