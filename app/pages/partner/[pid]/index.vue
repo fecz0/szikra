@@ -9,10 +9,12 @@ interface Overview {
   outages: { pendingApproval: number, next: { from: string, to: string, supplyPointId: string } | null } | null
   trading: { pendingDeals: number | null, disputedDeals: number | null, credit: { usedPct: number, limitHuf: number, usedHuf: number, guaranteeDaysLeft: number | null } | null, tomorrowSubmitted: boolean | null } | null
   production: { month: string | null, mwh: number, settlementHuf: number, openSettlements: number } | null
+  forecast: { kwh: number, amountHuf: number } | null
   notifications: { id: string, at: string, text: string }[]
 }
 const { data: o } = await useFetch<Overview>(`/api/partner/${encodeURIComponent(pid)}/overview`)
-const huf = (n: number) => new Intl.NumberFormat('hu-HU').format(n) + ' Ft'
+const nf = (n: number) => new Intl.NumberFormat('hu-HU').format(n)
+const huf = (n: number) => nf(n) + ' Ft'
 </script>
 
 <template>
@@ -64,6 +66,15 @@ const huf = (n: number) => new Intl.NumberFormat('hu-HU').format(n) + ' Ft'
         <strong>{{ o.supply.count }}</strong>
         <p>Utolsó leolvasás: {{ o.supply.lastReadingDate ?? '–' }}</p>
         <NuxtLink :to="`/partner/${pid}/fogyasztasi-helyek`">Megtekintés</NuxtLink>
+      </div>
+      <div class="tile" data-testid="consumption-forecast-card">
+        <h3>Előrejelzett fogyasztás</h3>
+        <template v-if="o.forecast">
+          <strong data-testid="forecast-kwh">{{ nf(o.forecast.kwh) }} kWh</strong>
+          <p data-testid="forecast-amount">Várható összeg: {{ huf(o.forecast.amountHuf) }}</p>
+          <p class="hint">A korábbi mérőállások alapján, a következő hónapra.</p>
+        </template>
+        <p v-else data-testid="forecast-no-data">Nincs elég adat az előrejelzéshez</p>
       </div>
       <div class="tile" data-testid="tile-cases">
         <h3>Nyitott ügyek</h3>
