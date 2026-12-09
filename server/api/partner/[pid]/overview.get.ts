@@ -20,6 +20,10 @@ export default defineEventHandler(async (event) => {
   const schedule = trader && has('schedule.view') ? await b.listSchedule(pid) : null
   const { creditPosition } = await import('../../../utils/credit')
   const credit = trader && has('credit.view') ? creditPosition(membership.partner, deals ?? await b.listDeals(pid), await b.listInvoices(pid)) : null
+  const { forecastConsumption } = await import('../../../domain/forecast')
+  const forecast = supply && has('supply.view')
+    ? forecastConsumption(supply, await b.listReadings(pid), invoices ?? await b.listInvoices(pid))
+    : null
   await b.addAudit({ userId: user.id, partnerId: pid, action: 'nyitóoldal megtekintése' })
   return {
     partner: membership.partner,
@@ -52,6 +56,7 @@ export default defineEventHandler(async (event) => {
       tomorrowSubmitted: schedule ? (() => { const t = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10); return schedule.some(x => x.date === t && x.commodity === 'villany') })() : null,
     },
     supply: supply && { count: supply.length, lastReadingDate: supply.map(s => s.lastReadingDate).sort().at(-1) ?? null },
+    forecast,
     notifications: notifications.slice(0, 5),
   }
 })
